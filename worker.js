@@ -104,10 +104,11 @@ async function transcribe({ audio, model, language }) {
   const total = countChunks(audio.length);
   let done = 0;
   let partial = 0;
-  const report = () => post({
-    type: 'progress',
-    progress: Math.min(99, ((done + partial) / total) * 100),
-  });
+  let shown = 0; // never let the bar move backwards
+  const report = () => {
+    shown = Math.max(shown, Math.min(99, ((done + partial) / total) * 100));
+    post({ type: 'progress', progress: shown });
+  };
   const streamer = new WhisperTextStreamer(p.tokenizer, {
     skip_prompt: true,
     callback_function: () => {},
