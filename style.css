@@ -70,3 +70,5 @@ button.primary { width: 100%; margin-top: 16px; background: var(--accent); borde
 #list .date { font-size: .8rem; color: var(--muted); }
 #list button { padding: 6px 10px; font-size: .85rem; }
 #list button.del { color: var(--danger); }
+footer { text-align: center; }
+footer a { color: inherit; }
