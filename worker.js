@@ -39,11 +39,13 @@ function load(model, dev) {
   });
 }
 
-async function getPipeline(model) {
+async function getPipeline(model, mobile) {
   if (asr && loadedModel === model) return asr;
   if (asr) { await asr.dispose(); asr = null; }
 
-  if (!forceWasm && (await hasWebGPU())) {
+  // Phones: skip WebGPU. Its larger fp32/q4 weights exceed mobile memory limits
+  // (Safari reloads the tab), so use the small 8-bit CPU build instead.
+  if (!forceWasm && !mobile && (await hasWebGPU())) {
     try {
       asr = await load(model, 'webgpu');
       device = 'webgpu';
@@ -85,9 +87,9 @@ function countChunks(samples) {
   return n;
 }
 
-async function transcribe({ audio, model, language }) {
+async function transcribe({ audio, model, language, mobile }) {
   post({ type: 'status', text: 'Loading model…' });
-  const p = await getPipeline(model);
+  const p = await getPipeline(model, mobile);
   post({ type: 'ready', device });
 
   if (language === 'auto') {

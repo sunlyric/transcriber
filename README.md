@@ -24,6 +24,7 @@ Any static server works, for example `python3 -m http.server` in this folder, th
 ## Known limitations
 
 - The model downloads on first use (roughly 250 MB for Small on CPU, about 600 MB on WebGPU; Base is much smaller). It is cached afterwards.
+- On phones the app always uses the CPU build and defaults to Whisper Base, because phone browsers (especially Safari on iPhone) reload the tab when a page uses too much memory. Small may still be too heavy on some phones.
 - The whole file is decoded in memory. Files over a few hundred MB, or audio longer than about an hour, may crash the tab, especially on phones.
 - Without WebGPU, transcription runs on the CPU and can take longer than the audio itself.
 - Armenian accuracy is limited: Whisper was trained on little Armenian data, so expect errors, especially with Base.

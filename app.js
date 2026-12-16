@@ -1,6 +1,9 @@
 const $ = (id) => document.getElementById(id);
 const SAMPLE_RATE = 16000;
 const STORE_KEY = 'transcriber.history';
+const RUNNING_KEY = 'transcriber.running';
+const MOBILE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const LANGS = Object.fromEntries([...$('language').options].map((o) => [o.value, o.text]));
 
 let worker = null;
@@ -91,10 +94,14 @@ $('go').addEventListener('click', async () => {
     const audio = await decodeAudio(buffer);
     if (!audio.length) throw new Error('No audio found in this file.');
 
+    // Remember that a job is running: if the phone runs out of memory,
+    // the browser reloads the page and we can explain what happened.
+    localStorage.setItem(RUNNING_KEY, $('model').value);
     const { segments, language } = await runWorker({
       audio,
       model: $('model').value,
       language: $('language').value,
+      mobile: MOBILE,
     });
     current = {
       id: Date.now().toString(36),
@@ -110,6 +117,7 @@ $('go').addEventListener('click', async () => {
     hide('progress');
     showError(err.message);
   } finally {
+    localStorage.removeItem(RUNNING_KEY);
     $('go').disabled = !source;
   }
 });
@@ -286,6 +294,23 @@ function srtTime(sec) {
   const ms = Math.round(sec * 1000);
   const pad = (n, w = 2) => String(n).padStart(w, '0');
   return `${pad(Math.floor(ms / 3600000))}:${pad(Math.floor(ms / 60000) % 60)}:${pad(Math.floor(ms / 1000) % 60)},${pad(ms % 1000, 3)}`;
+}
+
+// ---------- Start ----------
+
+if (MOBILE) {
+  $('model').value = 'Xenova/whisper-base';
+  $('model').options[0].text = 'Whisper Small (more accurate, may be too heavy for phones)';
+}
+
+const crashed = localStorage.getItem(RUNNING_KEY);
+if (crashed) {
+  localStorage.removeItem(RUNNING_KEY);
+  showError(
+    'The last transcription stopped because the browser ran out of memory and reloaded the page. ' +
+    (crashed.includes('small') ? 'Try Whisper Base, or ' : 'Try ') +
+    'a shorter file, or use a computer with Chrome or Edge.'
+  );
 }
 
 renderHistory();
