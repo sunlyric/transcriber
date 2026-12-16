@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transcriber</title>
+  <meta name="description" content="Turn audio or video into text, right in your browser. Nothing is uploaded.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Transcriber</h1>
+      <p class="sub">Audio or video to text, entirely in your browser. Your files never leave your device.</p>
+    </header>
+
+    <section class="card" id="input">
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept=".mp3,.wav,.m4a,.mp4,.webm,audio/*,video/*" hidden>
+        <strong>Choose a file</strong> or drop it here
+        <span class="hint">mp3, wav, m4a, mp4, webm</span>
+      </label>
+      <div class="or">or paste a direct link to a file</div>
+      <div class="row">
+        <input type="url" id="url" placeholder="https://example.com/audio.mp3" inputmode="url">
+      </div>
+
+      <div class="row options">
+        <label>Language
+          <select id="language">
+            <option value="auto">Auto-detect</option>
+            <option value="hy">Armenian</option>
+            <option value="en">English</option>
+            <option value="ru">Russian</option>
+            <option value="ar">Arabic</option>
+            <option value="zh">Chinese</option>
+            <option value="nl">Dutch</option>
+            <option value="fr">French</option>
+            <option value="ka">Georgian</option>
+            <option value="de">German</option>
+            <option value="el">Greek</option>
+            <option value="he">Hebrew</option>
+            <option value="hi">Hindi</option>
+            <option value="it">Italian</option>
+            <option value="ja">Japanese</option>
+            <option value="ko">Korean</option>
+            <option value="fa">Persian</option>
+            <option value="pl">Polish</option>
+            <option value="pt">Portuguese</option>
+            <option value="es">Spanish</option>
+            <option value="tr">Turkish</option>
+            <option value="uk">Ukrainian</option>
+          </select>
+        </label>
+        <label>Model
+          <select id="model">
+            <option value="Xenova/whisper-small">Whisper Small (more accurate)</option>
+            <option value="Xenova/whisper-base">Whisper Base (faster, smaller)</option>
+          </select>
+        </label>
+      </div>
+
+      <button id="go" class="primary" disabled>Transcribe</button>
+      <p class="selected" id="selected"></p>
+    </section>
+
+    <section class="card" id="progress" hidden>
+      <div class="status"><span id="status">Starting…</span><span id="pct"></span></div>
+      <div class="bar"><div id="fill"></div></div>
+      <p class="hint" id="note">The model downloads once, then it is cached by your browser.</p>
+    </section>
+
+    <p class="error" id="error" hidden></p>
+
+    <section class="card" id="result" hidden>
+      <div class="result-head">
+        <h2 id="title"></h2>
+        <label class="toggle"><input type="checkbox" id="ts" checked> Timestamps</label>
+      </div>
+      <p class="hint">Click any line to edit it. Changes are saved automatically.</p>
+      <div id="transcript" class="ts"></div>
+      <div class="row actions">
+        <button id="copy">Copy</button>
+        <button id="txt">Download .txt</button>
+        <button id="srt">Download .srt</button>
+      </div>
+    </section>
+
+    <section class="card" id="history">
+      <h2>History</h2>
+      <ul id="list"></ul>
+      <p class="hint" id="empty">Transcripts you make are saved here, in this browser only.</p>
+    </section>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
